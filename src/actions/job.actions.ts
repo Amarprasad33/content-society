@@ -6,6 +6,7 @@ import { ErrorHandler } from '@/lib/error';
 import { getServerSession } from 'next-auth';
 import { authOptions, decryptId } from '@/lib/authOptions';
 import { Prisma } from '@prisma/client';
+import { revalidatePath } from 'next/cache';
 
 
 export async function createJob(_data: JobSchemaType, logoUrl: string | undefined) {
@@ -23,7 +24,7 @@ export async function createJob(_data: JobSchemaType, logoUrl: string | undefine
       // }
     }
 
-    return await prisma.$transaction(async (txn) => {
+    const result = await prisma.$transaction(async (txn) => {
       // Fetch the user from the database
       const user = await txn.user.findUnique({
         where: { email: session?.user?.email || undefined },
@@ -73,6 +74,10 @@ export async function createJob(_data: JobSchemaType, logoUrl: string | undefine
       };
 
     });
+
+    // The landing page lists the newest roles; show this one without waiting for revalidation.
+    revalidatePath('/');
+    return result;
 
     
   } catch (error: unknown) {

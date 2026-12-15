@@ -155,7 +155,7 @@ export default function Signup() {
                             <div className="w-full border-t border-gray-800"></div>
                         </div>
                         <div className="relative flex justify-center text-xs uppercase">
-                            <span className="bg-black px-2 text-gray-400">or</span>
+                            <span className="bg-cs-surface px-2 text-gray-400">or</span>
                         </div>
                     </div>
                     <GoogleOAuthButton callbackUrl='/' label='Sign in with Google'/>
