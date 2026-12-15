@@ -37,8 +37,6 @@ export default function Jobs() {
 
 
   useEffect(() => {
-    setLoading(true);
-    console.log('loading', loading)
     const fetchJobs = async () => {
       const jobsData = await getJobs();
       const processedJobs = jobsData.map(job => ({
@@ -53,7 +51,6 @@ export default function Jobs() {
       // Convert `null` orgLogo values to an empty string
       setJobs(processedJobs);
       setLoading(false);
-      console.log('loading', loading)
     }
     fetchJobs();
 

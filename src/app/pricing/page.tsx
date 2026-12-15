@@ -1,4 +1,5 @@
 import Footer from "@/components/custom/footer";
+import Link from "next/link";
 import SectionHeading from "@/components/custom/section-heading";
 
 const pricingTiers = [
@@ -213,12 +214,12 @@ export default function PricingPage() {
             and enterprise needs. Reach out and we&apos;ll craft a solution
             together.
           </p>
-          <a
+          <Link
             href="/#footer"
             className="inline-block px-8 py-2.5 rounded-full bg-[#1A1243] border border-[#363151] text-sm font-medium text-[#C4C5C8] hover:border-[#7E5BFF]/40 hover:text-white transition-all duration-200"
           >
             Contact Us
-          </a>
+          </Link>
         </div>
       </section>
 
