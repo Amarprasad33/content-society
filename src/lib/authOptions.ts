@@ -144,9 +144,12 @@ export const authOptions = {
             if(url.startsWith('/')){
                 return `${baseUrl}${url}`;
             }
-            // If the url is already absolute but on same host, allow it
-            else if (url.startsWith(baseUrl)) {
-                return url
+            // Absolute URLs must be same-origin. A prefix check would let
+            // https://site.com.evil.com through.
+            try {
+                if (new URL(url).origin === new URL(baseUrl).origin) return url;
+            } catch {
+                // not a valid absolute URL
             }
             return baseUrl;
         },

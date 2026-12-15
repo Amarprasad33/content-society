@@ -3,7 +3,7 @@ import { Button } from "../ui/button";
 import { signIn } from "next-auth/react";
 
 
-export default function GoogleOAuthButton({ label, callbackUrl }: { label: string, callbackUrl: string }) {
+export default function GoogleOAuthButton({ label, callbackUrl }: { label: string, callbackUrl?: string }) {
 
     return (
         <Button
@@ -12,7 +12,9 @@ export default function GoogleOAuthButton({ label, callbackUrl }: { label: strin
             onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                signIn('google', {callbackUrl: callbackUrl });
+                // Read at click time; NextAuth's redirect callback validates it.
+                const target = callbackUrl ?? new URLSearchParams(window.location.search).get('callbackUrl') ?? '/';
+                signIn('google', { callbackUrl: target });
             }}
         >
             <svg className="h-5 w-5 mr-2" aria-hidden="true" focusable="false" viewBox="0 0 24 24">

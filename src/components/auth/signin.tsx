@@ -13,7 +13,7 @@ import {
 import { signInFormSchema, SigninSchemaType } from '@/lib/schema/authSchema';
 import { Input } from "@/components/ui/input";
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import GoogleOAuthButton from './social-auth';
 import { ButtonLoading } from '../custom/button-loading';
@@ -30,14 +30,6 @@ type signInResponseType = {
 export default function Signin() {
     const [passwordVisible, setPasswordVisible] = useState(false);
     const { toast } = useToast();
-    const [callbackURL, setCallbackUrl] = useState("/");
-    useEffect(() => {
-        const searchParams = new URLSearchParams(window?.location?.search);
-        const cbUrl = searchParams.get('callbackUrl') || '/';
-        console.log("searchParams", searchParams);
-        console.log("callbackURL-", cbUrl);
-        setCallbackUrl(cbUrl);
-    }, []);
 
     const form = useForm<SigninSchemaType>({
         resolver: zodResolver(signInFormSchema),
@@ -71,7 +63,7 @@ export default function Signin() {
                     title: 'Login successful!',
                     variant: 'default'
                 })
-                window.location.href = result.url || callbackUrl;
+                window.location.assign(result.url ?? '/');
             }
         } catch (_error) {
             console.log("error while signin - ", _error)
@@ -162,7 +154,7 @@ export default function Signin() {
                             <span className="bg-black px-2 text-gray-400">or</span>
                         </div>
                     </div>
-                    <GoogleOAuthButton label='Sign in with Google' callbackUrl={callbackURL} />
+                    <GoogleOAuthButton label='Sign in with Google' />
                 </form>
             </Form>
         </div>
