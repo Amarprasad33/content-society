@@ -140,16 +140,15 @@ export const authOptions = {
             return true;
         },
         async redirect({ url, baseUrl }) {
-            // Always redirect to the assigned page after login
-            if(url.startsWith('/')){
-                return `${baseUrl}${url}`;
-            }
-            // Absolute URLs must be same-origin. A prefix check would let
-            // https://site.com.evil.com through.
+            // Only ever send people back into this site. Resolve the callback
+            // URL against the site first, so relative paths, protocol-relative
+            // tricks (//evil.com, /\evil.com) and lookalike hosts
+            // (site.com.evil.com) all go through one origin check.
             try {
-                if (new URL(url).origin === new URL(baseUrl).origin) return url;
+                const target = new URL(url, baseUrl);
+                if (target.origin === new URL(baseUrl).origin) return target.href;
             } catch {
-                // not a valid absolute URL
+                // Unparseable callback URL: fall through to the home page.
             }
             return baseUrl;
         },
