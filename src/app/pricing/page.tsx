@@ -1,4 +1,4 @@
-import Footer from "@/components/custom/footer";
+import { SiteFooter } from "@/components/site-footer";
 import Link from "next/link";
 import SectionHeading from "@/components/custom/section-heading";
 
@@ -224,7 +224,7 @@ export default function PricingPage() {
       </section>
 
       {/* Footer */}
-      <Footer />
+      <SiteFooter />
     </main>
   );
 }

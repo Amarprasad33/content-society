@@ -40,6 +40,30 @@
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
+
+  /* Content Society revamp palette (cs-*). Dark only, like the product. */
+  --color-cs-canvas: #0b051d;
+  --color-cs-surface: #110d27;
+  --color-cs-surface-hover: #151036;
+  --color-cs-raised: #1a1538;
+  --color-cs-fg: #f5f3ff;
+  --color-cs-fg-muted: #b8b3d1;
+  --color-cs-fg-subtle: #8a84a8;
+  --color-cs-fg-chip: #d9d5ee;
+  --color-cs-accent: #9c8cff;
+  --color-cs-accent-soft: #c9bfff;
+  --color-cs-ember: #f17945;
+  --color-cs-sand: #f0eebd;
+
+  /* Strong ease-out for UI; drawer curve for sheets. */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@theme inline {
+  /* --font-inter-var is set by next/font in the root layout. */
+  --font-inter: var(--font-inter-var), ui-sans-serif, system-ui, sans-serif;
 }
 
 /*
@@ -64,18 +88,198 @@
   body {
     /* font-family: Arial, Helvetica, sans-serif; */
     font-family: var(--font-geist-sans), sans-serif;
-    background-color: #000;
+    /* The revamp canvas, so the transparent nav sits on the same color as the page. */
+    background-color: var(--color-cs-canvas);
     color: #fff;
   }
 
 }
 
 @layer components{
-  .footer-links {
-    @apply text-[#9DA7B3] text-sm font-normal hover:text-zinc-300 transition-colors duration-200 cursor-pointer;
+  /* Logo: hovering a link that holds the logo nudges the ember dot sideways (as on the canvas). */
+  .cs-logo-spot {
+    transition: transform 380ms cubic-bezier(0.34, 1.4, 0.5, 1);
   }
-  .glow-gradient {
-    background: linear-gradient(90deg, #8f57ff00 0%, #4A00F6 51%, #8f57ff00 100%);
+  /* The wordmark folds into the mark when the nav tightens. */
+  .cs-logo-word {
+    transition:
+      width 360ms var(--ease-drawer),
+      opacity 200ms ease;
+  }
+
+  /*
+    Site nav. The tray morph is one of the few layout animations on the site:
+    it only happens when you cross the scroll threshold, and only the header
+    reflows. Shape uses the drawer curve; colors use plain ease.
+  */
+  .cs-nav-tray {
+    transition:
+      max-width 360ms var(--ease-drawer),
+      padding 360ms var(--ease-drawer),
+      background-color 240ms ease,
+      box-shadow 240ms ease;
+  }
+  /* The hover pill fades in where you point, then glides between links. */
+  .cs-nav-pill {
+    transition: opacity 140ms ease;
+  }
+  .cs-nav-pill[data-glide="true"] {
+    transition:
+      transform 240ms var(--ease-drawer),
+      width 240ms var(--ease-drawer),
+      opacity 140ms ease;
+  }
+  .cs-nav-bar {
+    transform-origin: 10px 10px;
+    transition: transform 240ms var(--ease-drawer);
+  }
+  .cs-nav-panel {
+    transition: grid-template-rows 300ms var(--ease-drawer);
+  }
+
+  /* Popovers scale from their trigger, and leave faster than they arrive. */
+  .cs-popover {
+    transform-origin: var(--radix-popover-content-transform-origin);
+  }
+  .cs-popover[data-state="open"] {
+    animation: cs-pop-in 160ms var(--ease-out-strong);
+  }
+  .cs-popover[data-state="closed"] {
+    animation: cs-pop-out 120ms ease-out forwards;
+  }
+
+  /*
+    One-shot entrance used by the landing hero. Timing lives in
+    components/landing/hero-motion.ts and arrives as CSS variables, so the
+    choreography is readable in one place but runs off the main thread
+    (it starts on first paint, before hydration).
+  */
+  .cs-enter {
+    animation: cs-enter var(--enter-duration, 600ms) var(--ease-out-strong) var(--enter-delay, 0ms) both;
+  }
+
+  /* Pressables: the press scale eases out hard; hover color shifts use plain ease. */
+  .cs-pressable {
+    transition:
+      transform 160ms var(--ease-out-strong),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+}
+
+@keyframes cs-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--enter-y, 8px), 0) scale(var(--enter-scale, 1));
+  }
+}
+
+@keyframes cs-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cs-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes cs-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes cs-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/*
+  Scroll-triggered story beats (How it works). <Reveal> sets data-reveal to
+  "armed" (waiting, below the fold) and then "play". Timing comes from
+  components/landing/how-it-works-motion.ts. Without JS, or with reduced
+  motion, none of this applies and the finished frame shows.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="armed"] .cs-reveal,
+  [data-reveal="armed"] .cs-cursor {
+    opacity: 0;
+  }
+  [data-reveal="armed"] .cs-type {
+    clip-path: inset(0 100% 0 0);
+  }
+  [data-reveal="play"] .cs-reveal {
+    animation: cs-enter var(--enter-duration, 600ms) var(--ease-out-strong) var(--enter-delay, 0ms) both;
+  }
+  /* The cursor travels across the card, so it eases in and out. */
+  [data-reveal="play"] .cs-cursor {
+    animation: cs-cursor var(--cursor-duration, 600ms) var(--ease-in-out-strong) var(--cursor-delay, 0ms) both;
+  }
+  [data-reveal="play"] .cs-press {
+    animation: cs-press 220ms var(--ease-out-strong) var(--press-delay, 0ms) both;
+  }
+  [data-reveal="play"] .cs-type {
+    animation: cs-type var(--type-duration, 600ms) steps(var(--type-steps, 20), end) var(--type-delay, 0ms) both;
+  }
+}
+
+@keyframes cs-cursor {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--cursor-from-x), var(--cursor-from-y), 0);
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+@keyframes cs-press {
+  50% {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes cs-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover .cs-logo-spot {
+    transform: translateX(3px);
+  }
+}
+
+/* Reduced motion keeps the fade (it aids orientation) but drops all movement. */
+@media (prefers-reduced-motion: reduce) {
+  .cs-enter {
+    animation-name: cs-fade-in;
+    animation-duration: 200ms;
+  }
+  .cs-logo-spot,
+  .cs-logo-word,
+  .cs-nav-tray,
+  .cs-nav-pill,
+  .cs-nav-bar,
+  .cs-nav-panel {
+    transition: none;
+  }
+  .cs-popover[data-state="open"] {
+    animation: cs-fade-in 120ms ease;
+  }
+  .cs-popover[data-state="closed"] {
+    animation: cs-fade-out 100ms ease forwards;
   }
 }
 
